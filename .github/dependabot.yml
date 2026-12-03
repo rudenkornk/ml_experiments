@@ -1,20 +1,18 @@
 version: 2
 updates:
-  # Nix flake inputs (flake.lock).
-  - package-ecosystem: "nix"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-    groups:
-      nix:
-        patterns:
-          - "*"
-  # SHA-pinned actions in .github/workflows.
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
+      interval: weekly
     groups:
       actions:
+        patterns:
+          - "*"
+  - package-ecosystem: nix
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nix:
         patterns:
           - "*"
