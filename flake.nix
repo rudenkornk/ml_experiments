@@ -13,7 +13,15 @@
         inherit system;
         config.allowUnfree = true;
       };
-      python = pkgs.python3;
+      python = pkgs.python3.override {
+        packageOverrides = final: prev: {
+          torch = final.torch-bin;
+          torchvision = final.torchvision-bin;
+          pytorchviz = prev.pytorchviz.overridePythonAttrs (old: {
+            dependencies = old.dependencies ++ [ final.distutils ];
+          });
+        };
+      };
       pythonPkgs = python.pkgs;
 
       dependencies = with pythonPkgs; [
@@ -25,9 +33,12 @@
         pandas
         pandas-stubs
         plotly
+        pytorchviz
         scikit-learn
         seaborn
         statsmodels
+        torch
+        torchinfo
         types-tqdm
         xgboost
 
