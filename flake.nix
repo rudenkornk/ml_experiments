@@ -26,6 +26,7 @@
 
       dependencies = with pythonPkgs; [
         catboost
+        geopandas
         kagglehub
         matplotlib
         numpy
