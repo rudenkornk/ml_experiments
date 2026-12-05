@@ -42,7 +42,9 @@
         torchinfo
         types-tqdm
         xgboost
+      ];
 
+      genericDependencies = with pythonPkgs; [
         click
         rich
         typer
@@ -83,7 +85,7 @@
 
       repo = pkgs.writeShellApplication {
         name = "repo";
-        runtimeInputs = [ (python.withPackages (_: dependencies)) ] ++ lintDependencies;
+        runtimeInputs = [ (python.withPackages (_: genericDependencies)) ] ++ lintDependencies;
         text = ''
           export IN_NIX_SHELL=impure
           cd "$(git rev-parse --show-toplevel)"
@@ -94,7 +96,7 @@
     in
     {
       devShells.${system}.default = pkgs.mkShell {
-        packages = dependencies ++ devDependencies ++ lintDependencies ++ [ repo ];
+        packages = dependencies ++ genericDependencies ++ devDependencies ++ lintDependencies ++ [ repo ];
         shellHook = ''
           export IN_NIX_SHELL=impure
           export JUPYTER_PATH="${pythonPkgs.jupyterlab-widgets}/share/jupyter''${JUPYTER_PATH:+:$JUPYTER_PATH}"
