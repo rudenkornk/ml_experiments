@@ -52,14 +52,14 @@ def shell_command(
     :param capture_output: whether `subprocess.run` will capture output.
     :param cwd: cwd for spawned command.
     """
-    extra_env = extra_env or {}
-    extra_paths = extra_paths or []
+    environment: dict[str, str | Path] = dict(extra_env) if extra_env is not None else {}
+    paths: list[Path] = list(extra_paths) if extra_paths is not None else []
 
-    if "PATH" in extra_env:
+    if "PATH" in environment:
         msg = "Do not pass PATH to extra_env. Use extra_paths instead."
         raise ValueError(msg)
 
-    extra_paths_str = _paths2shell(extra_paths)
+    extra_paths_str = _paths2shell(paths)
     print_cmd = ""
 
     if cwd is not None and cwd != Path.cwd():
@@ -67,10 +67,10 @@ def shell_command(
         cwd_str = shlex.quote(cwd_str)
         print_cmd += f"cd {cwd_str} && "
 
-    for k, val in extra_env.items():
+    for k, val in environment.items():
         print_cmd += f"{shlex.quote(str(k))}={shlex.quote(str(val))} "
 
-    if extra_paths:
+    if paths:
         print_cmd += f'PATH="{extra_paths_str}:${{PATH}}" '
 
     print_cmd += " ".join([shlex.quote(str(arg)) for arg in cmd])
@@ -113,13 +113,13 @@ def run_shell(  # noqa: PLR0913
     :param check: whether to check command exit code.
     :param loglevel: loglevel for dumping bash equivalent of the command.
     """
-    extra_env = dict(extra_env) if extra_env is not None else {}
-    extra_paths = list(extra_paths) if extra_paths is not None else []
+    environment: dict[str, str | Path] = dict(extra_env) if extra_env is not None else {}
+    paths: list[Path] = list(extra_paths) if extra_paths is not None else []
 
     env = os.environ.copy()
-    env.update({k: str(v) for k, v in extra_env.items()})
+    env.update({k: str(v) for k, v in environment.items()})
 
-    extra_paths_str = _paths2shell(extra_paths).strip()
+    extra_paths_str = _paths2shell(paths).strip()
     if extra_paths_str:
         if "PATH" in env and env["PATH"].strip():
             extra_paths_str += ":" + env["PATH"]
@@ -127,8 +127,8 @@ def run_shell(  # noqa: PLR0913
 
     print_cmd = shell_command(
         cmd,
-        extra_env=extra_env,
-        extra_paths=extra_paths,
+        extra_env=environment,
+        extra_paths=paths,
         capture_output=capture_output,
         cwd=cwd,
     )
@@ -188,7 +188,7 @@ def lint() -> None:
     run_shell(["yamllint", "--strict", _repo_path / ".github"])
     run_shell(["typos"], cwd=_repo_path)
 
-    if not os.getenv("IN_NIX_SHELL"):
+    if not bool(os.getenv("IN_NIX_SHELL")):
         _logger.warning("Not running in nix shell, skipping credential and some other lint checks.")
         return
 

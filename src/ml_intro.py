@@ -30,7 +30,7 @@ p
 np.concatenate((p, p), axis=3).shape
 
 
-def most_frequent(nums: np.ndarray) -> np.ndarray:
+def most_frequent(nums: np.ndarray) -> np.signedinteger:
     counts = np.bincount(nums)
     return np.argmax(counts)
 
@@ -86,7 +86,7 @@ class MeanRegressor(RegressorMixin):
     def fit(self, _x: np.ndarray | None, y: np.ndarray) -> None:
         self._mean = np.mean(y)
 
-    def predict(self, _x: np.ndarray) -> None:
+    def predict(self, _x: np.ndarray) -> np.ndarray:
         return np.full(shape=_x.shape[0], fill_value=self._mean)
 
 
@@ -99,7 +99,7 @@ class MostFrequentClassifier(ClassifierMixin):
         counts = np.bincount(y)
         self._mode = np.argmax(counts)
 
-    def predict(self, _x: np.ndarray | None = None) -> None:
+    def predict(self, _x: np.ndarray) -> np.ndarray:
         return np.full(shape=_x.shape[0], fill_value=self._mode)
 
 
@@ -131,7 +131,7 @@ class CityMeanRegressor(RegressorMixin):
     def fit(self, x: np.ndarray, y: np.ndarray) -> None:
         self._city_means = pd.DataFrame(np.column_stack((x, y))).groupby(1)[5].mean().to_dict()
 
-    def predict(self, x: np.ndarray) -> pd.Series:
+    def predict(self, x: pd.DataFrame) -> np.ndarray:
         return x["city"].map(self._city_means).to_numpy()
 
 
@@ -241,7 +241,7 @@ y_test = data_test["average_bill"].to_numpy()
 
 
 from sklearn.preprocessing import LabelEncoder
-from xgboost import XGBClassifier
+from xgboost.sklearn import XGBClassifier
 
 encoder = LabelEncoder()
 y_train_encoded = encoder.fit_transform(y_train)

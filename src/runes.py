@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.metrics import balanced_accuracy_score
 from sklearn.model_selection import train_test_split
-from xgboost import XGBClassifier
+from xgboost.sklearn import XGBClassifier
 
 data_dir = Path.cwd() / "data" / "runes"
 
