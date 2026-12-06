@@ -176,7 +176,7 @@ def _check_leaked_credentials(repo_path: Path) -> None:
         _logger.error("Looks like git history is shallow and credential check cannot be performed.")
         raise RuntimeError
 
-    run_shell(["gitleaks", "git"], cwd=repo_path)
+    run_shell(["gitleaks", "git", "--log-opts=HEAD"], cwd=repo_path)
 
 
 @app.command()
@@ -198,7 +198,7 @@ def lint() -> None:
         run_shell(["shellcheck", *sh_files], cwd=_repo_path)
 
     run_shell(["markdownlint-cli2", "."], cwd=_repo_path)
-    run_shell(["statix", "check", _repo_path])
+    run_shell(["statix", "check"], cwd=_repo_path)
 
 
 @app.command(name="format")
@@ -219,11 +219,7 @@ def format_code(
 
     run_shell(["mdformat", *git_files(_repo_path, ".md"), *check_arg], cwd=_repo_path)
 
-    if not os.getenv("IN_NIX_SHELL"):
-        _logger.warning("Not running in nix shell, skipping some format tools.")
-        return
-
-    statix_res = run_shell(["statix", "fix", *dry_run_arg, _repo_path], cwd=_repo_path, capture_output=check)
+    statix_res = run_shell(["statix", "fix", *dry_run_arg], cwd=_repo_path, capture_output=check)
     if check and statix_res.stdout.strip():
         raise RuntimeError(statix_res.stdout)
 
@@ -235,4 +231,8 @@ def format_code(
 
 
 if __name__ == "__main__":
-    app()
+    try:
+        app()
+    except Exception as e:
+        typer.secho(f"Error: {e}", fg=typer.colors.RED, err=True)
+        raise SystemExit(1) from e

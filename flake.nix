@@ -87,7 +87,6 @@
         name = "repo";
         runtimeInputs = [ (python.withPackages (_: genericDependencies)) ] ++ lintDependencies;
         text = ''
-          export IN_NIX_SHELL=impure
           cd "$(git rev-parse --show-toplevel)"
           exec python3 ./repo.py "$@"
         '';

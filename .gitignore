@@ -12,3 +12,4 @@ wheels/
 /result
 /typings/
 /.direnv
+/dirty
