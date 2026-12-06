@@ -71,7 +71,6 @@
             mdformat-gfm
           ]
         ))
-        mypy
         nixfmt
         prettier
         ruff
@@ -79,6 +78,7 @@
         shfmt
         statix
         stylua
+        ty
         typos
         yamllint
       ];
