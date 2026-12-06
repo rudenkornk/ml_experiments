@@ -17,6 +17,12 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha }}
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          extra_nix_config: |
+            extra-substituters = https://rudenkornk.cachix.org
+            extra-trusted-public-keys = rudenkornk.cachix.org-1:CP4r4BQuPMxHinfMTy2yDidsIPWwyZI0/HXzZohpa2I=
+      - name: Check typing snapshot availability
+        run: nix path-info --store https://rudenkornk.cachix.org "$(nix eval --raw .#typingSnapshot.outPath)"
       - run: nix run . -- format --check
       - run: nix run . -- lint
 

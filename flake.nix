@@ -83,11 +83,19 @@
         yamllint
       ];
 
+      typingSnapshot = pkgs.runCommand "typing-snapshot" {
+        nativeBuildInputs = [ python ];
+        buildInputs = dependencies ++ genericDependencies ++ devDependencies;
+        allowedReferences = [ ];
+      } "python ${./scripts/typing_snapshot.py}";
+
       repo = pkgs.writeShellApplication {
         name = "repo";
         runtimeInputs = [ (python.withPackages (_: genericDependencies)) ] ++ lintDependencies;
         text = ''
           cd "$(git rev-parse --show-toplevel)"
+          printf -v TY_PYTHONPATH '%s:' "${typingSnapshot}"/*
+          export TY_PYTHONPATH="''${TY_PYTHONPATH%:}"
           exec python3 ./repo.py "$@"
         '';
       };
@@ -103,7 +111,7 @@
         '';
       };
 
-      packages.${system} = { inherit repo; };
+      packages.${system} = { inherit repo typingSnapshot; };
 
       apps.${system}.default = {
         type = "app";

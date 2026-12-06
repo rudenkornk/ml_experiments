@@ -182,8 +182,13 @@ def _check_leaked_credentials(repo_path: Path) -> None:
 @app.command()
 def lint() -> None:
     """Lint code."""
+    typing_path = os.getenv("TY_PYTHONPATH")
+    run_shell(
+        ["ty", "check"],
+        cwd=_repo_path,
+        extra_env={"PYTHONPATH": typing_path} if typing_path not in (None, "") else None,
+    )
     run_shell(["ruff", "check"], cwd=_repo_path)
-    # run_shell(["mypy", _repo_path]) # noqa: ERA001
 
     run_shell(["yamllint", "--strict", _repo_path / ".github"])
     run_shell(["typos"], cwd=_repo_path)
