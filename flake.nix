@@ -105,7 +105,6 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = dependencies ++ genericDependencies ++ devDependencies ++ lintDependencies ++ [ repo ];
         shellHook = ''
-          export IN_NIX_SHELL=impure
           export JUPYTER_PATH="${pythonPkgs.jupyterlab-widgets}/share/jupyter''${JUPYTER_PATH:+:$JUPYTER_PATH}"
           echo "Welcome to the project devshell!"
         '';
