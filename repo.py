@@ -193,10 +193,6 @@ def lint() -> None:
     run_shell(["yamllint", "--strict", _repo_path / ".github"])
     run_shell(["typos"], cwd=_repo_path)
 
-    if not bool(os.getenv("IN_NIX_SHELL")):
-        _logger.warning("Not running in nix shell, skipping credential and some other lint checks.")
-        return
-
     _check_leaked_credentials(_repo_path)
 
     if sh_files := git_files(_repo_path, ".sh"):
