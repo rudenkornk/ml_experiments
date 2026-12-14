@@ -1,0 +1,275 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[T2A]{fontenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb,dsfont}
+\usepackage[margin=25mm]{geometry}
+
+\newcommand{\ones}{\mathds{1}}
+
+\begin{document}
+
+\section*{Задача 2}
+
+Рассмотрим полносвязную нейронную сеть из трех слоев, которая принимает на вход
+$x \in \mathbb{R}^{d_0}$ и возвращает $y \in \mathbb{R}^{d_3}$:
+\[
+y_\theta(x) = W_3 \cdot \sigma_2 \big( W_2 \cdot \sigma_1 \left( W_1 \cdot x + b_1 \right) + b_2 \big) + b_3,
+\]
+где
+\begin{itemize}
+    \item $W_1 \in \mathbb{R}^{d_1 \times d_0}, b_1 \in \mathbb{R}^{d_1}$ --- параметры 1-го слоя,
+    \item $W_2 \in \mathbb{R}^{d_2 \times d_1}, b_2 \in \mathbb{R}^{d_2}$ --- параметры 2-го слоя,
+    \item $W_3 \in \mathbb{R}^{d_3 \times d_2}, b_3 \in \mathbb{R}^{d_3}$ --- параметры 3-го слоя,
+    \item $\theta = (W_1, b_1, W_2, b_2, W_3, b_3)$ --- все параметры нейросети,
+    \item $\sigma_1(x), \sigma_1(x)$ --- некоторые функции активации.
+\end{itemize}
+
+Пусть все веса инциализированы константой $c_1$, а все смещения --- константой $c_2$.
+Покажите, что в процессе обучения данной нейросети ее параметры будут меняться следующим образом.
+\begin{itemize}
+    \item Веса $W_1$ могут поменяться, и не обязательно будут одинаковыми;
+    аналогично с весами $W_3$ и смещением $b_3$.
+    \item Веса $W_2$ также могут поменять свое значение, но в каждый момент времени это значение
+    будет одинаковым для всех весов $W_2$; аналогично со смещениями $b_1$ и $b_2$.
+\end{itemize}
+
+Обобщите это утверждение на случай большего количества слоев в нейронной сети.
+
+\emph{Это теоретическая задача. Решение в виде кода будет оцениваться 0 баллов}.
+
+\subsection*{Решение}
+
+\[
+y_\theta(x)
+= W_3 \cdot \sigma_2\bigl(W_2 \cdot \sigma_1(W_1x+b_1)+b_2\bigr)+b_3.
+\]
+
+\[
+\mathcal L = \mathcal L\bigl(Y,y_\theta(x)\bigr).
+\]
+
+\[
+\begin{aligned}
+W_1^{(0)} &= \ones\cdot C_1, & b_1^{(0)} &= \ones\cdot C_2,\\
+W_2^{(0)} &= \ones\cdot C_1, & b_2^{(0)} &= \ones\cdot C_2,\\
+W_3^{(0)} &= \ones\cdot C_1, & b_3^{(0)} &= \ones\cdot C_2.
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+X_1 &= W_1x+b_1,\\
+X_2 &= W_2\sigma_1(X_1)+b_2,\\
+X_3 &= W_3\sigma_2(X_2)+b_3.
+\end{aligned}
+\]
+
+\[
+\frac{\partial \mathcal L}{\partial b_3}
+=
+\frac{\partial \mathcal L}{\partial y_\theta}
+\cdot
+\frac{\partial y_\theta}{\partial b_3},
+\qquad
+\frac{\partial y_\theta}{\partial b_3}=I.
+\]
+
+\[
+\underbrace{\frac{\partial \mathcal L}{\partial \operatorname{vec}(W_3)}}_{1\times d_3d_2}
+=
+\underbrace{\frac{\partial \mathcal L}{\partial y_\theta}}_{1\times d_3}
+\cdot
+\underbrace{\frac{\partial y_\theta}{\partial \operatorname{vec}(W_3)}}_{d_3\times d_3d_2}.
+\]
+
+\[
+\frac{\partial y_\theta}{\partial \operatorname{vec}(W_3)}
+=
+\underbrace{\sigma_2(X_2)^{\mathsf T}}_{1\times d_2}
+\otimes I_{d_3}.
+\]
+
+\[
+\frac{\partial \mathcal L}{\partial b_2}
+=
+\frac{\partial \mathcal L}{\partial y_\theta}
+\cdot
+\frac{\partial y_\theta}{\partial X_2}
+\cdot
+\frac{\partial X_2}{\partial b_2}.
+\]
+
+\[
+\frac{\partial y_\theta}{\partial X_2}
+= W_3\operatorname{diag}\bigl(\sigma_2'(X_2)\bigr),
+\qquad
+\frac{\partial X_2}{\partial b_2}=I.
+\]
+
+\[
+\frac{\partial \mathcal L}{\partial \operatorname{vec}(W_2)}
+=
+\frac{\partial \mathcal L}{\partial y_\theta}
+\cdot
+\frac{\partial y_\theta}{\partial X_2}
+\cdot
+\frac{\partial X_2}{\partial \operatorname{vec}(W_2)},
+\qquad
+\frac{\partial X_2}{\partial \operatorname{vec}(W_2)}
+= \sigma_1(X_1)^{\mathsf T}\otimes I_{d_2}.
+\]
+
+\[
+\frac{\partial \mathcal L}{\partial b_1}
+=
+\frac{\partial \mathcal L}{\partial y_\theta}
+\cdot
+\frac{\partial y_\theta}{\partial X_2}
+\cdot
+\frac{\partial X_2}{\partial X_1}
+\cdot
+\frac{\partial X_1}{\partial b_1}.
+\]
+
+\[
+\frac{\partial X_2}{\partial X_1}
+= W_2\operatorname{diag}\bigl(\sigma_1'(X_1)\bigr),
+\qquad
+\frac{\partial X_1}{\partial b_1}=I.
+\]
+
+\[
+\frac{\partial \mathcal L}{\partial \operatorname{vec}(W_1)}
+=
+\frac{\partial \mathcal L}{\partial y_\theta}
+\cdot
+\frac{\partial y_\theta}{\partial X_2}
+\cdot
+\frac{\partial X_2}{\partial X_1}
+\cdot
+\frac{\partial X_1}{\partial \operatorname{vec}(W_1)}.
+\]
+
+\[
+\frac{\partial X_1}{\partial \operatorname{vec}(W_1)}
+= x^{\mathsf T}\otimes I.
+\]
+
+По индукции докажем, что
+\begin{itemize}
+    \item $b_1$, $b_2$, $W_2$ имеют вид $c\cdot \ones$.
+    \item $W_1$ имеет одинаковые строки.
+    \item $W_3$ имеет одинаковые столбцы.
+\end{itemize}
+
+База индукции верна по условию. Докажем шаг.
+\begin{enumerate}
+    \item По предположению индукции
+    \[
+    X_1=W_1x+b_1 \implies X_1=c\cdot \ones.
+    \]
+    \[
+    X_2=W_2\sigma_1(X_1)+b_2=c\cdot \ones.
+    \]
+    ($c$ каждый раз своё!)
+
+    \item
+    \[
+    \frac{\partial\mathcal L}{\partial W_3}
+    =
+    \operatorname{mat}\left(
+    \underbrace{\frac{\partial\mathcal L}{\partial y_\theta}}_{v}
+    \cdot \bigl(\sigma_2(X_2)^{\mathsf T}\otimes I_{d_3}\bigr)
+    \right)
+    \]
+    \[
+    \begin{aligned}
+    &=
+    \operatorname{mat}\left(
+    v\cdot
+    \underbrace{\begin{pmatrix}cI_{d_3}&cI_{d_3}&\cdots&cI_{d_3}\end{pmatrix}}_{d_2\ \text{блоков}}
+    \right)\\
+    &=
+    \operatorname{mat}\left(
+    \begin{pmatrix}cvI_{d_3}&cvI_{d_3}&\cdots&cvI_{d_3}\end{pmatrix}
+    \right)\\
+    &=
+    \underbrace{\begin{pmatrix}
+    (cvI_{d_3})^{\mathsf T} & (cvI_{d_3})^{\mathsf T} & \cdots & (cvI_{d_3})^{\mathsf T}
+    \end{pmatrix}}_{d_2\ \text{одинаковых столбцов}}
+    \in\mathbb R^{d_3\times d_2}.
+    \end{aligned}
+    \]
+    ($v\cdot I_{d_3}$ задаёт строку.)
+
+    \item
+    \[
+    \frac{\partial\mathcal L}{\partial b_2}
+    =
+    v\cdot W_3\cdot\operatorname{diag}\bigl(\sigma_2'(X_2)\bigr)\cdot I
+    = c\cdot \ones.
+    \]
+    (Так как $v\cdot W_3=c\cdot \ones$ и $\sigma_2'(X_2)=c\cdot \ones$.)
+
+    \item
+    \[
+    \begin{aligned}
+    \frac{\partial\mathcal L}{\partial W_2}
+    &=
+    \operatorname{mat}\left(
+    v\cdot W_3\cdot\operatorname{diag}\bigl(\sigma_2'(X_2)\bigr)
+    \cdot\bigl(\sigma_1(X_1)^{\mathsf T}\otimes I_{d_2}\bigr)
+    \right)\\
+    &=
+    \operatorname{mat}\left(
+    c\cdot \ones\cdot
+    \underbrace{\begin{pmatrix}cI_{d_2}&cI_{d_2}&\cdots&cI_{d_2}\end{pmatrix}}_{d_1\ \text{блоков}}
+    \right)
+    =c\cdot \ones.
+    \end{aligned}
+    \]
+
+    \item
+    \[
+    \frac{\partial\mathcal L}{\partial b_1}
+    =
+    v\cdot W_3\cdot\operatorname{diag}\bigl(\sigma_2'(X_2)\bigr)
+    \cdot W_2\cdot\operatorname{diag}\bigl(\sigma_1'(X_1)\bigr)\cdot I
+    = c\cdot \ones.
+    \]
+
+    \item
+    \[
+    \begin{aligned}
+    \frac{\partial\mathcal L}{\partial W_1}
+    &=
+    \operatorname{mat}\left(
+    v\cdot W_3\cdot\operatorname{diag}\bigl(\sigma_2'(X_2)\bigr)
+    \cdot W_2\cdot\operatorname{diag}\bigl(\sigma_1'(X_1)\bigr)
+    \cdot\bigl(x^{\mathsf T}\otimes I\bigr)
+    \right)\\
+    &=
+    \operatorname{mat}\left(
+    c\cdot \ones\cdot\begin{pmatrix}c_1 I&c_2 I&\cdots&c_{d_0}I\end{pmatrix}
+    \right)\\
+    &=
+    \begin{pmatrix}
+    cc_1\ones & cc_2\ones & \cdots & cc_{d_0}\ones
+    \end{pmatrix}
+    \quad\text{--- одинаковые строки}.
+    \end{aligned}
+    \]
+
+    \item $\displaystyle \frac{\partial\mathcal L}{\partial b_3}=v$ --- произвольное.
+\end{enumerate}
+
+В общем случае
+\begin{itemize}
+    \item $W_1$ имеет одинаковые строки.
+    \item $W_n$ имеет одинаковые столбцы.
+    \item $W_2,\ldots,W_{n-1},\,b_1,\ldots,b_{n-1}$ имеют вид $c\cdot \ones$.
+    \item $b_n$ произвольное.
+\end{itemize}
+
+\end{document}
